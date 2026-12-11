@@ -25,7 +25,7 @@ object Alerts {
         val candidates = mutableListOf<Alert>()
         val days = latest.days.take(LOOKAHEAD_DAYS)
         for ((index, date) in days.withIndex()) {
-            for (item in rank(latest, index, settings.mode, settings.currentWeights, settings.passFilter, settings.maxTravelMin)) {
+            for (item in rank(latest, index, settings.copy(sortOrder = SortOrder.SCORE))) {
                 val day = item.day
                 val powder = "powder_day" in day.badges
                 if (!powder && item.score < SCORE_THRESHOLD) continue
@@ -43,7 +43,7 @@ object Alerts {
 
     /** Top resorts for a given day index, for the home-screen widget. */
     fun topForDay(latest: Latest, settings: UserSettings, dayIndex: Int, count: Int = 3): List<RankedResort> =
-        rank(latest, dayIndex, settings.mode, settings.currentWeights, settings.passFilter, settings.maxTravelMin)
+        rank(latest, dayIndex, settings.copy(sortOrder = SortOrder.SCORE))
             .take(count)
 
     /** Index of the next Saturday in the published day list, or 0 if none is covered. */

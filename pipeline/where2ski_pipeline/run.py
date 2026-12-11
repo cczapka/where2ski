@@ -199,6 +199,7 @@ def assess_resort(resort: Resort, http: Http, today: date, days: list[date], sta
             "lead": lead,
             "scores": scores,
             "blockers": blk,
+            "blocker_kinds": {m: [scoring.blocker_kind(b) for b in blk[m]] for m in blk},
             "factors": factors,
             "confidence": scoring.confidence(lead, bool(mapped), bulletin is not None and reason != "no_rating",
                                              reason),

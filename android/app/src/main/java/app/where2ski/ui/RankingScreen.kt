@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import app.where2ski.data.Latest
 import app.where2ski.data.Mode
 import app.where2ski.data.RankedResort
+import app.where2ski.data.Scoring
 import app.where2ski.data.UserSettings
 import app.where2ski.data.rank
 
@@ -105,7 +106,7 @@ private fun RankingList(
 ) {
     DayChips(latest.days, selectedDay, onSelectDay)
     val ranked = remember(latest, settings, selectedDay) {
-        rank(latest, selectedDay, settings.mode, settings.currentWeights, settings.passFilter, settings.maxTravelMin)
+        rank(latest, selectedDay, settings)
     }
     Text(
         "${settings.mode.label} · ${latest.days.getOrNull(selectedDay)?.let(::dayLabel) ?: ""} · data ${latest.generatedAt.take(16).replace('T', ' ')} UTC",
@@ -117,15 +118,16 @@ private fun RankingList(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(ranked, key = { it.resort.id }) { item ->
-            RankingCard(item, settings.mode) { onOpenResort(item.resort.id) }
+            RankingCard(item, settings) { onOpenResort(item.resort.id) }
         }
     }
 }
 
 @Composable
-private fun RankingCard(item: RankedResort, mode: Mode, onClick: () -> Unit) {
+private fun RankingCard(item: RankedResort, settings: UserSettings, onClick: () -> Unit) {
     val d = item.day
-    val blockers = d.blockers[mode.key].orEmpty()
+    val mode = settings.mode
+    val blockers = Scoring.effectiveBlockers(mode, d, item.resort.glacier, settings.minBaseFor(mode))
     Card(modifier = Modifier
         .fillMaxWidth()
         .clickable(onClick = onClick)) {

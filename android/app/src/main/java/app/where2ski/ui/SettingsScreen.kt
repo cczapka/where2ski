@@ -2,6 +2,8 @@ package app.where2ski.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,13 +24,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import app.where2ski.data.Calibration
 import app.where2ski.data.Latest
+import app.where2ski.data.Mode
+import app.where2ski.data.SortOrder
 import app.where2ski.data.Scoring
 import app.where2ski.data.SettingsStore
 import app.where2ski.data.TripLogStore
 import app.where2ski.data.UserSettings
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(latest: Latest?, settings: UserSettings, store: SettingsStore, trips: TripLogStore) {
     val ratings by trips.state.collectAsState()
@@ -106,18 +113,38 @@ fun SettingsScreen(latest: Latest?, settings: UserSettings, store: SettingsStore
             Text("Load data first to see the available passes.", style = MaterialTheme.typography.bodySmall)
         } else {
             Text("Select passes to show only resorts they cover. None selected = all resorts.", style = MaterialTheme.typography.bodySmall)
-            Row(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 4.dp),
             ) {
-                passes.take(3).forEach { PassChip(it, settings, store) }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                passes.drop(3).forEach { PassChip(it, settings, store) }
+                passes.forEach { PassChip(it, settings, store) }
             }
         }
+
+        SectionTitle("Order of resort lists")
+        Text(
+            "Ranking and matrix. Equal scores, such as closed resorts, are listed west to east.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+            SortOrder.entries.forEach { order ->
+                FilterChip(
+                    selected = settings.sortOrder == order,
+                    onClick = { store.setSortOrder(order) },
+                    label = { Text(order.label) },
+                )
+            }
+        }
+
+        SectionTitle("Minimum snow depth")
+        Text(
+            "Below this base depth a resort scores 0. Base depth also counts as a factor (see the weights above). " +
+                "Glaciers are exempt; off-piste on a glacier keeps its own safety rule.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Mode.entries.forEach { m -> MinBaseRow(m, settings, store) }
 
         SectionTitle("Maximum travel time")
         val travel = settings.maxTravelMin
@@ -136,6 +163,34 @@ fun SettingsScreen(latest: Latest?, settings: UserSettings, store: SettingsStore
             style = MaterialTheme.typography.bodySmall,
         )
         latest?.attribution?.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+    }
+}
+
+@Composable
+private fun MinBaseRow(mode: Mode, settings: UserSettings, store: SettingsStore) {
+    val custom = settings.minBaseFor(mode)
+    val standard = if (mode == Mode.FREERIDE) "60 cm, 80 cm where the mid station is at 2000 m or higher" else "30 cm"
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+        Text(mode.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text("Standard", style = MaterialTheme.typography.bodySmall)
+        Switch(
+            checked = custom == null,
+            onCheckedChange = { useStandard ->
+                store.setMinBase(mode, if (useStandard) null else if (mode == Mode.FREERIDE) 60 else 30)
+            },
+            modifier = Modifier.padding(start = 6.dp),
+        )
+    }
+    if (custom == null) {
+        Text(standard, style = MaterialTheme.typography.bodySmall)
+    } else {
+        Text(if (custom == 0) "No minimum" else "$custom cm", style = MaterialTheme.typography.bodySmall)
+        Slider(
+            value = custom.toFloat(),
+            onValueChange = { store.setMinBase(mode, (it / 10f).roundToInt() * 10) },
+            valueRange = 0f..150f,
+            steps = 14,
+        )
     }
 }
 

@@ -1193,6 +1193,208 @@
     "close_estimated": true,
     "checked": "2026-11-17"
    }
+  },
+  {
+   "id": "kappl",
+   "name": "Kappl (Paznaun)",
+   "region": "AT-07",
+   "lat": 47.0632,
+   "lon": 10.3786,
+   "elevation": {
+    "base": 1260,
+    "mid": 1950,
+    "top": 2690
+   },
+   "passes": [
+    "snowcard_tirol"
+   ],
+   "travel_min": 185,
+   "season": {
+    "open": "2026-12-11",
+    "close": "2027-04-04",
+    "source": "https://skinachrichten.de/so-weiss-ist-es-in-kappl-und-see-einen-tag-vor-dem-start-in-die-skisaison-2026-2027/",
+    "confirmed": true,
+    "close_estimated": false,
+    "checked": "2026-12-11"
+   },
+   "links": {}
+  },
+  {
+   "id": "see",
+   "name": "See (Paznaun)",
+   "region": "AT-07",
+   "lat": 47.0853,
+   "lon": 10.4664,
+   "elevation": {
+    "base": 1050,
+    "mid": 1800,
+    "top": 2450
+   },
+   "passes": [
+    "snowcard_tirol"
+   ],
+   "travel_min": 180,
+   "season": {
+    "open": "2026-12-11",
+    "close": "2027-04-04",
+    "source": "https://skinachrichten.de/so-weiss-ist-es-in-kappl-und-see-einen-tag-vor-dem-start-in-die-skisaison-2026-2027/",
+    "confirmed": true,
+    "close_estimated": false,
+    "checked": "2026-12-11"
+   },
+   "links": {}
+  },
+  {
+   "id": "galtuer",
+   "name": "Silvapark Galtür",
+   "region": "AT-07",
+   "lat": 46.9686,
+   "lon": 10.1866,
+   "elevation": {
+    "base": 1600,
+    "mid": 1950,
+    "top": 2300
+   },
+   "passes": [
+    "snowcard_tirol"
+   ],
+   "travel_min": 195,
+   "season": {
+    "open": "2026-12-04",
+    "close": "2027-04-11",
+    "source": "https://skinachrichten.de/fast-das-ganze-skigebiet-am-ersten-tag-offen-galtuer-startet-am-freitag/",
+    "confirmed": true,
+    "close_estimated": false,
+    "checked": "2026-12-11"
+   },
+   "links": {}
+  },
+  {
+   "id": "hochzeiger",
+   "name": "Hochzeiger (Pitztal)",
+   "region": "AT-07",
+   "lat": 47.1497,
+   "lon": 10.7514,
+   "elevation": {
+    "base": 1450,
+    "mid": 2000,
+    "top": 2450
+   },
+   "passes": [
+    "snowcard_tirol"
+   ],
+   "travel_min": 165,
+   "season": {
+    "open": "2026-12-04",
+    "close": "2027-04-11",
+    "source": "https://www.ka-news.de/deutschland-welt/wintersaison-in-oesterreich-2026-2027-wann-eroeffnen-die-skigebiete-in-tirol-115467102",
+    "confirmed": false,
+    "close_estimated": true,
+    "checked": "2026-12-11"
+   },
+   "links": {}
+  },
+  {
+   "id": "venet",
+   "name": "Venet (Landeck/Zams)",
+   "region": "AT-07",
+   "lat": 47.1556,
+   "lon": 10.5911,
+   "elevation": {
+    "base": 780,
+    "mid": 1950,
+    "top": 2512
+   },
+   "passes": [
+    "snowcard_tirol"
+   ],
+   "travel_min": 155,
+   "season": {
+    "open": "2026-12-18",
+    "close": "2027-04-05",
+    "source": "https://all-inn.at/ski-opening-tirol/",
+    "confirmed": true,
+    "close_estimated": true,
+    "checked": "2026-12-11"
+   },
+   "links": {}
+  },
+  {
+   "id": "rosshuette",
+   "name": "Rosshütte Seefeld",
+   "region": "AT-07",
+   "lat": 47.3253,
+   "lon": 11.2033,
+   "elevation": {
+    "base": 1200,
+    "mid": 1650,
+    "top": 2064
+   },
+   "passes": [
+    "snowcard_tirol"
+   ],
+   "travel_min": 95,
+   "season": {
+    "open": "2026-12-04",
+    "close": "2027-04-05",
+    "source": "https://www.liferadio.tirol/tirol-startet-in-die-skisaison-wer-oeffnet-wann/",
+    "confirmed": false,
+    "close_estimated": true,
+    "note": "sources give 4 or 5 Dec",
+    "checked": "2026-12-11"
+   },
+   "links": {}
+  },
+  {
+   "id": "patscherkofel",
+   "name": "Patscherkofel (Igls)",
+   "region": "AT-07",
+   "lat": 47.2086,
+   "lon": 11.4594,
+   "elevation": {
+    "base": 1000,
+    "mid": 1600,
+    "top": 2246
+   },
+   "passes": [
+    "snowcard_tirol"
+   ],
+   "travel_min": 110,
+   "season": {
+    "open": "2026-12-12",
+    "close": "2027-04-05",
+    "source": "https://www.ka-news.de/deutschland-welt/wintersaison-in-oesterreich-2026-2027-wann-eroeffnen-die-skigebiete-in-tirol-115467102",
+    "confirmed": false,
+    "close_estimated": true,
+    "checked": "2026-12-11"
+   },
+   "links": {}
+  },
+  {
+   "id": "christlum",
+   "name": "Christlum (Achenkirch)",
+   "region": "AT-07",
+   "lat": 47.5297,
+   "lon": 11.6894,
+   "elevation": {
+    "base": 930,
+    "mid": 1300,
+    "top": 1800
+   },
+   "passes": [
+    "snowcard_tirol"
+   ],
+   "travel_min": 70,
+   "season": {
+    "open": "2026-11-27",
+    "close": "2027-04-05",
+    "source": "https://www.liferadio.tirol/tirol-startet-in-die-skisaison-wer-oeffnet-wann/",
+    "confirmed": false,
+    "close_estimated": true,
+    "note": "sources give 27 Nov or 4 Dec",
+    "checked": "2026-12-11"
+   },
+   "links": {}
   }
  ]
 }

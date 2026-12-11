@@ -117,11 +117,12 @@ private fun DayDetails(resort: ResortConditions, day: DayConditions, settings: U
     SectionTitle("Scores")
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Mode.entries.forEach { mode ->
-            val score = Scoring.score(mode, day, settings.weights[mode] ?: Scoring.defaultWeights.getValue(mode))
+            val score = Scoring.score(mode, day, settings.weights[mode] ?: Scoring.defaultWeights.getValue(mode),
+                resort.glacier, settings.minBaseFor(mode))
             ScoreBadge(score)
             Column {
                 Text(mode.label, style = MaterialTheme.typography.labelLarge)
-                val blockers = day.blockers[mode.key].orEmpty()
+                val blockers = Scoring.effectiveBlockers(mode, day, resort.glacier, settings.minBaseFor(mode))
                 if (blockers.isNotEmpty()) {
                     Text(blockers.joinToString("; "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }

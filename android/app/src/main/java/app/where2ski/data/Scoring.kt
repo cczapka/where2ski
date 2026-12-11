@@ -32,7 +32,7 @@ object Scoring {
     val defaultWeights: Map<Mode, Map<String, Double>> = mapOf(
         Mode.FREERIDE to mapOf(
             "fresh_snow" to 25.0, "snow_quality" to 25.0, "avalanche" to 20.0, "sun_vis" to 10.0,
-            "wind" to 5.0, "temperature" to 5.0, "base" to 0.0, "travel" to 5.0, "crowd" to 5.0, "roads" to 5.0,
+            "wind" to 5.0, "temperature" to 5.0, "base" to 5.0, "travel" to 5.0, "crowd" to 5.0, "roads" to 5.0,
         ),
         Mode.PISTE to mapOf(
             "fresh_snow" to 15.0, "snow_quality" to 15.0, "avalanche" to 0.0, "sun_vis" to 30.0,
@@ -45,8 +45,32 @@ object Scoring {
         return day.factors[fkey]
     }
 
-    fun score(mode: Mode, day: DayConditions, weights: Map<String, Double>): Double {
-        if (day.blockers[mode.key].orEmpty().isNotEmpty()) return 0.0
+    /**
+     * Blockers that apply for this user. With [minBaseCm] null the pipeline's base-depth rule stands;
+     * otherwise it is replaced by the user's threshold (0 = no minimum). Glaciers are exempt: their piste
+     * base is ice, and off-piste there has its own safety rule that is never overridden.
+     */
+    fun effectiveBlockers(mode: Mode, day: DayConditions, glacier: Boolean = false, minBaseCm: Int? = null): List<String> {
+        val texts = day.blockers[mode.key].orEmpty()
+        if (minBaseCm == null) return texts
+        val kinds = day.blockerKinds[mode.key]
+        val kept = texts.filterIndexed { i, t ->
+            (kinds?.getOrNull(i) ?: if (t.startsWith("base too thin")) "base" else "other") != "base"
+        }
+        val hs = day.snow.hs
+        return if (!glacier && minBaseCm > 0 && hs != null && hs < minBaseCm) {
+            kept + "base too thin (${hs.toInt()} cm, your minimum $minBaseCm cm)"
+        } else kept
+    }
+
+    fun score(
+        mode: Mode,
+        day: DayConditions,
+        weights: Map<String, Double>,
+        glacier: Boolean = false,
+        minBaseCm: Int? = null,
+    ): Double {
+        if (effectiveBlockers(mode, day, glacier, minBaseCm).isNotEmpty()) return 0.0
         var total = 0.0
         var wsum = 0.0
         for ((key, w) in weights) {
@@ -72,16 +96,45 @@ fun rank(
     weights: Map<String, Double>,
     passFilter: Set<String>,
     maxTravelMin: Int,
+    minBaseCm: Int? = null,
+    sort: SortOrder = SortOrder.SCORE,
 ): List<RankedResort> {
     val date = latest.days.getOrNull(dayIndex) ?: return emptyList()
-    return latest.resorts.asSequence()
+    val items = latest.resorts.asSequence()
         .filter { it.error == null }
         .filter { passFilter.isEmpty() || it.passes.any { p -> p in passFilter } }
         .filter { maxTravelMin <= 0 || (it.travelMin ?: 0) <= maxTravelMin }
         .mapNotNull { r ->
             val day = r.days.firstOrNull { it.date == date } ?: return@mapNotNull null
-            RankedResort(r, day, Scoring.score(mode, day, weights))
+            RankedResort(r, day, Scoring.score(mode, day, weights, r.glacier, minBaseCm))
         }
-        .sortedByDescending { it.score }
         .toList()
+    return items.sortedWith(sort.comparator { it.resort })
 }
+
+/** Order of resort lists. Equal scores fall back to west-to-east, so closed resorts do not appear at random. */
+enum class SortOrder(val key: String, val label: String) {
+    SCORE("score", "Score"),
+    WEST_EAST("west_east", "West to east"),
+    NAME("name", "A–Z");
+
+    fun <T> comparator(resortOf: (T) -> ResortConditions, scoreOf: ((T) -> Double)? = null): Comparator<T> {
+        val westEast = compareBy<T> { resortOf(it).lon }.thenBy { resortOf(it).name }
+        val byName = compareBy<T> { resortOf(it).name.lowercase() }
+        return when (this) {
+            NAME -> byName
+            WEST_EAST -> westEast
+            SCORE -> compareByDescending<T> { (scoreOf ?: { t -> (t as? RankedResort)?.score ?: 0.0 })(it) }
+                .then(westEast)
+        }
+    }
+
+    companion object {
+        fun fromKey(key: String?): SortOrder = entries.firstOrNull { it.key == key } ?: SCORE
+    }
+}
+
+fun rank(latest: Latest, dayIndex: Int, settings: UserSettings): List<RankedResort> = rank(
+    latest, dayIndex, settings.mode, settings.currentWeights, settings.passFilter, settings.maxTravelMin,
+    settings.minBaseFor(settings.mode), settings.sortOrder,
+)

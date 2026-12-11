@@ -89,6 +89,7 @@ data class DayConditions(
     val lead: Int = 0,
     val scores: Map<String, Double> = emptyMap(),
     val blockers: Map<String, List<String>> = emptyMap(),
+    @SerialName("blocker_kinds") val blockerKinds: Map<String, List<String>> = emptyMap(),
     val factors: Map<String, Double?> = emptyMap(),
     val confidence: Double = 0.0,
     val badges: List<String> = emptyList(),

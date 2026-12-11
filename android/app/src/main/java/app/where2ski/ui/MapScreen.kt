@@ -61,7 +61,7 @@ fun MapScreen(
             update = { map ->
                 map.overlays.clear()
                 if (latest != null) {
-                    val ranked = rank(latest, selectedDay, settings.mode, settings.currentWeights, settings.passFilter, settings.maxTravelMin)
+                    val ranked = rank(latest, selectedDay, settings)
                     val px = (16 * context.resources.displayMetrics.density).toInt()
                     ranked.forEach { item ->
                         val marker = Marker(map)

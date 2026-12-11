@@ -134,6 +134,21 @@ def blockers(mode: str, snow: SnowAssessment, weather: DayWeather, level: int | 
     return out
 
 
+BLOCKER_KINDS = (
+    ("resort closed", "season"),
+    ("base too thin", "base"),
+    ("too little snow over glacier", "glacier"),
+    ("snow depth over the glacier", "glacier"),
+    ("avalanche danger", "avalanche"),
+    ("rain most of the day", "rain"),
+)
+
+
+def blocker_kind(text: str) -> str:
+    """Kind of a blocker, so the app can replace the base-depth rule by the user's own threshold."""
+    return next((kind for prefix, kind in BLOCKER_KINDS if text.startswith(prefix)), "other")
+
+
 def score(mode: str, factors: dict, weights: dict | None = None) -> float:
     w = dict(weights or config.WEIGHTS[mode])
     total = 0.0

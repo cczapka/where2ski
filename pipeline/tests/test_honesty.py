@@ -117,3 +117,10 @@ def test_bulletin_not_published_versus_failed(tmp_path):
     (tmp_path / "eaws_ratings_2026-11-02.json.error").write_text("Tunnel connection failed: 403 Forbidden")
     _, status = fetch_bulletins(Http(offline_dir=tmp_path), "DE-BY", "2026-11-02")
     assert status["reason"] == "failed"
+
+
+def test_blocker_kinds():
+    assert sc.blocker_kind("base too thin for off-piste (40 cm, needs 80)") == "base"
+    assert sc.blocker_kind("resort closed (outside season)") == "season"
+    assert sc.blocker_kind("snow depth over the glacier ice is not measured") == "glacier"
+    assert sc.blocker_kind("avalanche danger level 4") == "avalanche"

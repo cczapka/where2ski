@@ -34,17 +34,19 @@ fun MatrixScreen(
         Text("No data yet.", modifier = Modifier.padding(16.dp))
         return
     }
-    val rows = remember(latest, settings) {
+    val rows = remember(latest, settings, selectedDay) {
         latest.resorts
             .filter { it.error == null }
             .filter { settings.passFilter.isEmpty() || it.passes.any { p -> p in settings.passFilter } }
             .filter { settings.maxTravelMin <= 0 || (it.travelMin ?: 0) <= settings.maxTravelMin }
             .map { r ->
                 r to latest.days.map { date ->
-                    r.days.firstOrNull { it.date == date }?.let { Scoring.score(settings.mode, it, settings.currentWeights) }
+                    r.days.firstOrNull { it.date == date }?.let {
+                        Scoring.score(settings.mode, it, settings.currentWeights, r.glacier, settings.minBaseFor(settings.mode))
+                    }
                 }
             }
-            .sortedByDescending { (_, scores) -> scores.getOrNull(selectedDay) ?: -1.0 }
+            .sortedWith(settings.sortOrder.comparator({ it.first }, { it.second.getOrNull(selectedDay) ?: -1.0 }))
     }
     Column(
         modifier = Modifier
@@ -54,7 +56,8 @@ fun MatrixScreen(
             .padding(8.dp),
     ) {
         Text(
-            "${settings.mode.label} scores per day. Tap a day header to sort by it, a name to open the resort.",
+            "${settings.mode.label} scores per day, ordered by ${settings.sortOrder.label.lowercase()}. " +
+                "Tap a day header to select it, a name to open the resort.",
             style = MaterialTheme.typography.labelSmall,
             modifier = Modifier.padding(bottom = 6.dp),
         )

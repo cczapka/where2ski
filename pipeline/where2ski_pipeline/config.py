@@ -94,7 +94,7 @@ WEIGHTS = {
         "sun_vis": 10,
         "wind": 5,
         "temperature": 5,
-        "base": 0,
+        "base": 5,
         "travel": 5,
         "crowd": 5,
         "roads": 5,
