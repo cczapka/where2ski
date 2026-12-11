@@ -109,7 +109,7 @@ fun rank(
             RankedResort(r, day, Scoring.score(mode, day, weights, r.glacier, minBaseCm))
         }
         .toList()
-    return items.sortedWith(sort.comparator { it.resort })
+    return items.sortedWith(sort.comparator<RankedResort>({ it.resort }))
 }
 
 /** Order of resort lists. Equal scores fall back to west-to-east, so closed resorts do not appear at random. */
