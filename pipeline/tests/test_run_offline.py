@@ -37,6 +37,7 @@ def test_end_to_end_offline(registry_path, offline_dir, tmp_path):
     d2 = k["days"][2]
     assert d2["avalanche_reason"] == "beyond_bulletin" and d2["avalanche"]["carried_forward"]
     assert d2["avalanche"]["level_top"] == 3 and d2["avalanche_note"]
+    assert d2["factors"]["avalanche"] == 0.35  # level 3 lowers the score ...
     assert today["avalanche_reason"] == "bulletin" and today["avalanche_note"] is None
     st = k["stations"][0]
     assert st["age_h"] == 1.5 and st["stale"] is False and st["rejected"] == []

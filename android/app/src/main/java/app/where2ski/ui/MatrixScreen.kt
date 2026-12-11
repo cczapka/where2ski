@@ -34,6 +34,7 @@ fun MatrixScreen(
         Text("No data yet.", modifier = Modifier.padding(16.dp))
         return
     }
+    val minBase = settings.minBaseFor(settings.mode)
     val rows = remember(latest, settings, selectedDay) {
         latest.resorts
             .filter { it.error == null }
@@ -41,12 +42,14 @@ fun MatrixScreen(
             .filter { settings.maxTravelMin <= 0 || (it.travelMin ?: 0) <= settings.maxTravelMin }
             .map { r ->
                 r to latest.days.map { date ->
-                    r.days.firstOrNull { it.date == date }?.let {
-                        Scoring.score(settings.mode, it, settings.currentWeights, r.glacier, settings.minBaseFor(settings.mode))
+                    r.days.firstOrNull { it.date == date }?.let { d ->
+                        val score = Scoring.score(settings.mode, d, settings.currentWeights, r.glacier, minBase)
+                        val block = Scoring.blockerEntries(settings.mode, d, r.glacier, minBase).firstOrNull()
+                        Cell(score, block?.let { blockerCode(it.first, d) })
                     }
                 }
             }
-            .sortedWith(settings.sortOrder.comparator({ it.first }, { it.second.getOrNull(selectedDay) ?: -1.0 }))
+            .sortedWith(settings.sortOrder.comparator({ it.first }, { it.second.getOrNull(selectedDay)?.score ?: -1.0 }))
     }
     Column(
         modifier = Modifier
@@ -57,7 +60,8 @@ fun MatrixScreen(
     ) {
         Text(
             "${settings.mode.label} scores per day, ordered by ${settings.sortOrder.label.lowercase()}. " +
-                "Tap a day header to select it, a name to open the resort.",
+                "Grey = blocked: LWS avalanche danger level, closed, base too thin, glacier (crevasse rule), rain. " +
+                "Tap a name for the full reasoning.",
             style = MaterialTheme.typography.labelSmall,
             modifier = Modifier.padding(bottom = 6.dp),
         )
@@ -89,10 +93,13 @@ fun MatrixScreen(
                         .width(118.dp)
                         .clickable { onOpenResort(resort.id) },
                 )
-                scores.forEach { s ->
-                    if (s == null) Text("–", modifier = Modifier.width(42.dp)) else ScoreBadge(s, Modifier.width(42.dp), size = 36)
+                scores.forEach { c ->
+                    if (c == null) Text("–", modifier = Modifier.width(42.dp))
+                    else ScoreBadge(c.score, Modifier.width(42.dp), size = 36, blockedBy = c.blockedBy)
                 }
             }
         }
     }
 }
+
+private data class Cell(val score: Double, val blockedBy: String?)

@@ -188,7 +188,10 @@ def assess_resort(resort: Resort, http: Http, today: date, days: list[date], sta
                                         road_factor(roads, expected=bool(my_waypoints)), avalanche_reason=reason)
         opened = is_open(resort, day)
         limited = is_limited(resort, day)
-        blk = {m: scoring.blockers(m, snow, weather, level, opened, glacier=resort.glacier,
+        # only a published bulletin blocks; a level carried forward beyond it lowers the score but cannot
+        # rule out a whole week on today's warning
+        block_level = level if reason == "bulletin" else None
+        blk = {m: scoring.blockers(m, snow, weather, block_level, opened, glacier=resort.glacier,
                                    mid_elevation=resort.mid, glacier_top_hs=glacier_top_hs)
                for m in ("freeride", "piste")}
         scores = {m: (0.0 if blk[m] else scoring.score(m, factors)) for m in ("freeride", "piste")}

@@ -50,16 +50,26 @@ object Scoring {
      * otherwise it is replaced by the user's threshold (0 = no minimum). Glaciers are exempt: their piste
      * base is ice, and off-piste there has its own safety rule that is never overridden.
      */
-    fun effectiveBlockers(mode: Mode, day: DayConditions, glacier: Boolean = false, minBaseCm: Int? = null): List<String> {
+    fun effectiveBlockers(mode: Mode, day: DayConditions, glacier: Boolean = false, minBaseCm: Int? = null): List<String> =
+        blockerEntries(mode, day, glacier, minBaseCm).map { it.second }
+
+    /** (kind, text) of each blocker that applies; kind is season, base, glacier, avalanche, rain or other. */
+    fun blockerEntries(
+        mode: Mode,
+        day: DayConditions,
+        glacier: Boolean = false,
+        minBaseCm: Int? = null,
+    ): List<Pair<String, String>> {
         val texts = day.blockers[mode.key].orEmpty()
-        if (minBaseCm == null) return texts
         val kinds = day.blockerKinds[mode.key]
-        val kept = texts.filterIndexed { i, t ->
-            (kinds?.getOrNull(i) ?: if (t.startsWith("base too thin")) "base" else "other") != "base"
+        val entries = texts.mapIndexed { i, t ->
+            (kinds?.getOrNull(i) ?: if (t.startsWith("base too thin")) "base" else "other") to t
         }
+        if (minBaseCm == null) return entries
+        val kept = entries.filter { it.first != "base" }
         val hs = day.snow.hs
         return if (!glacier && minBaseCm > 0 && hs != null && hs < minBaseCm) {
-            kept + "base too thin (${hs.toInt()} cm, your minimum $minBaseCm cm)"
+            kept + ("base" to "base too thin (${hs.toInt()} cm, your minimum $minBaseCm cm)")
         } else kept
     }
 

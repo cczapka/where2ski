@@ -48,20 +48,34 @@ fun ModeToggle(mode: Mode, onSetMode: (Mode) -> Unit, modifier: Modifier = Modif
 }
 
 @Composable
-fun ScoreBadge(score: Double, modifier: Modifier = Modifier, size: Int = 48) {
+fun ScoreBadge(score: Double, modifier: Modifier = Modifier, size: Int = 48, blockedBy: String? = null) {
     Box(
         modifier = modifier
             .size(size.dp)
-            .background(scoreColor(score), RoundedCornerShape(10.dp)),
+            .background(if (blockedBy != null) Color(0xFFBDBDBD) else scoreColor(score), RoundedCornerShape(10.dp)),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            fmtScore(score),
-            color = Color.Black,
-            fontWeight = FontWeight.Bold,
-            style = if (size >= 48) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyMedium,
-        )
+        if (blockedBy != null) {
+            Text(blockedBy, color = Color(0xFF424242), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+        } else {
+            Text(
+                fmtScore(score),
+                color = Color.Black,
+                fontWeight = FontWeight.Bold,
+                style = if (size >= 48) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyMedium,
+            )
+        }
     }
+}
+
+/** Short cell label for why a day is blocked. */
+fun blockerCode(kind: String, day: app.where2ski.data.DayConditions): String = when (kind) {
+    "avalanche" -> "LWS " + (listOfNotNull(day.avalanche?.levelMid, day.avalanche?.levelTop).maxOrNull()?.toString() ?: "")
+    "season" -> "closed"
+    "base" -> "base"
+    "glacier" -> "glac."
+    "rain" -> "rain"
+    else -> "–"
 }
 
 @Composable

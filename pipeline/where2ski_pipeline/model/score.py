@@ -73,7 +73,8 @@ def travel_factor(travel_min: int | None) -> float:
 AVALANCHE_NOTES = {
     "out_of_season": "No avalanche bulletin is published yet. Off-piste conditions are unassessed.",
     "no_rating": "The avalanche bulletin gives no rating for this region. Off-piste conditions are unassessed.",
-    "beyond_bulletin": "Beyond the bulletin: today's danger level carried forward, raised by one if the tendency is increasing.",
+    "beyond_bulletin": "Beyond the bulletin: today's danger level carried forward (raised by one if the tendency "
+                       "is increasing). It lowers the score but does not block the day.",
     "fetch_failed": "The avalanche bulletin could not be loaded. Off-piste conditions are unassessed.",
 }
 
